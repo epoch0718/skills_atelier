@@ -22,6 +22,7 @@
 - TimeTree編集は、ウェブアプリのURLへGETすることでも操作できるよ。セルに直接書く必要はないよ。
 - ベースURLは `https://script.google.com/macros/s/AKfycbw0xvM-620l1MwSccqYieFewNR-K20etKAIj1K-Cp6Hg5UQnrvpj2r4PmIi0fl3Jw9A/exec` だよ。
 - 読み込みは `{URL}?action=load&label=...` をGETで呼ぶよ。curlでは `-G --data-urlencode` を使うよ（例：`curl -sL -G "{URL}" --data-urlencode "action=load" --data-urlencode "label=2026/11/25 13:30 タロ.AI"`）。labelはC3の一覧と同じ文字列（日時＋半角スペース＋名前）だよ。成功すると `{"ok":true,"action":"load","result":{"label":"...","row":9,"karteId":"6"}}` が返るよ。
+- loadでカルテIDが空で返ってきたら、そのまま編集しないよ。行番号の表示データ（Y10:Z）が古いままで、空の行を指していることがあるよ。もう1回loadを呼ぶと、1回目で表示データが作り直されるので、正しい行番号とカルテIDが返るよ（2026-11-27に確認）。
 - 保存は `{URL}?action=save` をGETで呼ぶよ。成功すると `{"ok":true,"action":"save","result":{"karteId":"6"}}` が返るよ。
 - POSTで呼ぶと411エラー（Length Required）になるよ（2026-11-27に確認）。GETで呼ぶこと。
 - `ok:false` のときは、errorの内容をユーザーに伝えるよ。
@@ -84,7 +85,7 @@
 ## 予約とまとめて入力するとき（2026-11-27に確認）
 
 - 予約を入れて、そのままTODOと請求書まで入れることもできるよ。流れはこうだよ。
-- 1. 「予約を入れる」で input01 を呼ぶよ。
+- 1. 「予約を入れる」で roundtrip01 を呼ぶよ。
 - 2. 自動の取り込みを待って、TimeTreeシートに行ができたのを確認するよ。手動の取り込み（scrape01）は呼ばないよ。時間がかかるからだよ。行ができたら、`TimeTreeデータ登録` の2行目を空にするよ。行がなかなかできないときは、タロちゃんに聞いてから手動で呼ぶよ。
 - 3. ウェブアプリの load（GET）で読み込むよ。
 - 4. B18（制作物）に作品名を入れるよ。予約のときのメモ（作業内容）と同じものを入れるよ。保存するとTimeTreeシートのI列（制作物）に入るよ。
