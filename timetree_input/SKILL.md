@@ -35,7 +35,7 @@
 
 ## ウェブアプリで登録する方法（2026-11-22に確認、2026-11-28に roundtrip01 へ更新）
 
-- 2026-11-28に `input01` から `roundtrip01` に変わったよ。旧名 `input01` でも同じ動きをするよ。GASへのpushと再デプロイはタロちゃんが同じURLで済ませたよ。
+- 2026-11-28に `input01` から `roundtrip01` に変わったよ。旧名 `input01` は22:23の更新で消えて、もう使えないよ。GASへのpushと再デプロイはタロちゃんが同じURLで済ませたよ。
 
 - ベースURLは `https://script.google.com/macros/s/AKfycbw0xvM-620l1MwSccqYieFewNR-K20etKAIj1K-Cp6Hg5UQnrvpj2r4PmIi0fl3Jw9A/exec` だよ。
 - GETで呼ぶよ。`{URL}?action=roundtrip01` の形だよ。curlでは `-L` を付けてリダイレクトをたどるよ（`curl -sL`）。
