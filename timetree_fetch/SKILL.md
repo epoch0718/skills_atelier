@@ -2,49 +2,67 @@
 
 ## 対象
 
-- スプレッドシートは atelier顧客データベースで、IDは `14XTckRGgkSI8TQay-eemw25183iHGz-LaNmC9fyVF7g` だよ。
-- 取り込み先のシートは `TimeTree` だよ。
-- TimeTreeからの取り込みは、ウェブアプリの `scrape01` などでやるよ。
+- TimeTreeの予定を、MCPで読むよ。
+- 取り込みはもう要らないよ。理由は下の「取り込みが要らない理由」を見てね。
+- シートのURLやIDは書かないよ。宛先はMCP側で決まっているよ。
 
 ## 決まった手順
 
-- ひとさんが「取り込んで」と言ったら、直近1カ月分を取り込むよ。`scrape01` を呼ぶよ。
-- 取り込みはすぐには終わらないよ。起動を受け付けたら、終わるまで待って、終わったことを確認してから伝えるよ。
-- 取り込めたら、何件入ったかと期間を伝えるよ。
+- ひとさんが「取り込んで」「○月の予定を見せて」と言ったら、こうするよ。
+- まず `list_calendars` を呼んで、`calendar_id` を取るよ。
+  - カレンダーは2つあるよ。`EPOCH MAKING` は `1023107491`、`仕事` は `1023298809` だよ。
+- 次に `get_events` で、その期間を読むよ。
+- 読めたら、何件・いつの期間かを伝えるよ。
 
-## 普段は scrape01 だけでいい
+## 期間の指定の仕方
 
-- `scrape01` は直近1カ月分だよ。普段の取り込みはこれだけでいいよ。
-- `scrape02` は直近2カ月分、`scrape03` は直近3カ月分、`scrape04all` は2025-08から今月までの全部だよ。
-- `scrape04all` は、最初だけ・データを直し直すときだけ使うよ。時間が一番かかるよ。
-- 毎日16:00には自動で取り込みが動くよ。手動で取り込むのは、すぐ反映してほしいときだけだよ。
+- 期間は日付の範囲で指定するよ。別々のアクションはないよ。
+- `start_after` と `start_before` はUnixミリ秒だよ。
+- 普段は直近1カ月分でいいよ。ひとさんが言えば、2カ月分・3カ月分・全期間も同じやり方で読むよ。
+- 期間を言われなかったら、直近1カ月分を読むよ。
+- `query` で名前や内容を絞れるよ。タイトル・メモ・場所で探すよ。
+- `label_id` で色を絞れるよ。1〜10だよ。4は Pastel brown だよ。
+- `since` は日付フィルターではないので、使わないよ。
+- 繰り返し予定は、`start_before` を付けると1回ずつに展開されて返るよ。
 
-## ウェブアプリで取り込む方法（2026-11-23に scrape01 で確認）
+## 変わったものだけ見たいとき
 
-- ベースURLは `https://script.google.com/macros/s/AKfycbw0xvM-620l1MwSccqYieFewNR-K20etKAIj1K-Cp6Hg5UQnrvpj2r4PmIi0fl3Jw9A/exec` だよ。
-- GETで呼ぶよ。`{URL}?action=scrape01` の形だよ。
-- POST（curl -L）では、再デプロイ後に411エラーになることがあるよ。GETで呼ぶのが確実だよ。
-- 返答は「起動を受け付けた」という意味で、完了待ちじゃないよ。成功すると `{"ok":true,"action":"scrape01","result":{"ok":true,"http":204,"runId":"...","runUrl":"...","logRow":41}}` が返るよ。
-- `runUrl` で進み具合を見られるよ。`LOG_Actions` シートでも確認できるよ。
-- 社長には action や URL を書かせないよ。「取り込んで」と言われたら `scrape01` を呼ぶよ。
+- `get_updated_events` を使うよ。
+- `calendar_id` と `updated_after`（Unixミリ秒）が要るよ。
+- 変わった予定だけが返るよ。消えた予定は `deleted: true` で返るよ。
 
-## 終わったかの確認
+## 取り込みが要らない理由
 
-- `{"action":"updatePendingActionLogs"}` を呼んで、`LOG_Actions` シートを更新するよ。
-- `LOG_Actions` シートで、実行した行の状態が `completed` と `success` になっているか見るよ。
-- `scrape01` は起動から完了まで約7分かかったよ（2026-11-23に確認）。
-- 完了したら、`TimeTree` シートのH1（最終行の目安）と、最初と最後の行の日付を読んで、何件・いつの期間かを確認するよ。
+- 昔の取り込みは約7分かかっていたよ。今は `get_events` が約3秒で返るよ。
+- 登録したものは、もうシートにあるよ。`create_and_register_event` と `update_and_register_event` は、予定とシートの行を1回で書くよ。だから、あとから取り込んでシートへ入れる必要がないよ。
+- 取り込みでTODO・請求書・制作物が消えることも、もうないよ。`get_events` は読むだけで、シートを書き換えないよ。
 
-## 取り込みでは戻らないもの
+## 呼び方
 
-- 取り込みはTimeTreeカレンダーの予定だけを入れるよ。
-- シート側で入れた請求額・請求書No・TODOなどの内容は、取り込みでは戻らないよ。
-- TimeTreeシートのデータを消してから取り込むと、予定は戻るけど請求書の内容は空のままだよ。2026-11-23に確認したよ。
-- カルテ編集で入れたTODO・請求書・制作物も、取り込みのあとに消えていることがあるよ。2026-11-27に確認したよ。取り込みは行を書き換えるので、すでに入っている内容も消えることがあるよ。取り込んだあとは、カルテ編集で入れ直す必要があるよ。
-- だから、請求書の内容が消えたときは、カルテ編集で入れ直す必要があるよ。
+- 道具の一覧を見るよ。
+
+```text
+python3 ~/workspace/custom-connectors/custom.timetree/bin/client.py list-tools
+```
+
+- カレンダーを読むよ。
+
+```text
+printf '{}' > /tmp/empty.json
+python3 ~/workspace/custom-connectors/custom.timetree/bin/client.py call-tool --name list_calendars --arguments-file /tmp/empty.json
+```
+
+- 予定を読むときは、引数をJSONファイルに書いてから呼ぶよ。引数にパスワードやトークンを入れないよ。
+
+```text
+python3 ~/workspace/custom-connectors/custom.timetree/bin/client.py call-tool --name get_events --arguments-file <引数のJSONファイル>
+```
+
+## 失敗したとき
+
+- `list_calendars` が通らないときは、ブリッジが止まっているかもしれないよ。何度も叩かないで、PC側でブリッジを起動してもらうよ。
 
 ## 検証済みの例
 
-- 2026-11-23に `scrape01` をAPIから呼んだよ。実行IDは 45121760459 で、completed / success になったよ。
-- TimeTreeシートには20件入ったよ。2026/11/02（堀内先生）から2026/12/05（万華鏡教室 ハルカス）までで、H1は23だったよ。
-- `scrape02` / `scrape03` / `scrape04all` は、タロが手動のメニューから実行して問題なかったよ。APIからはまだ試していないけど、仕組みは `scrape01` と同じだよ。
+- 2026-12-02に `get_events` が返ったよ。EPOCH MAKINGの11月分は23件で約3.5秒、12月分は23件で約3.2秒だったよ。
+- 2026-12-02に最新週（11/30〜12/06）の9件を取ったよ。約4.0秒だったよ。
