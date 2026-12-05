@@ -1,0 +1,5 @@
+name: "common_bridge_check"
+title: "ブリッジを確認する"
+description: "TimeTree-MCPブリッジの生死をlist_calendarsで確認し、止まっていたらMacのデスクトップのOpen_MuseAtelier.appをダブルクリックして復旧する。MCPを使うスキルの共通の前提。"
+category: "Work and knowledge"
+include_in_prompt: false

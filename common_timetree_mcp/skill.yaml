@@ -1,0 +1,5 @@
+name: "common_timetree_mcp"
+title: "TimeTree-MCPを使う"
+description: "タロちゃんのPCで動くTimeTree-MCPをMuseから呼び、カレンダーと予定を読み書きする。パスワードはPCの中だけで、Museはブリッジのトークンだけ持つ。"
+category: "Work and knowledge"
+include_in_prompt: false
