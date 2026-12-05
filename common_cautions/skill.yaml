@@ -1,0 +1,5 @@
+name: "common_cautions"
+title: "共通の注意点"
+description: "Atelierのスキル全部に共通する注意点。個人情報を入れない、本番データを消さない、削除は確認してから。ひとさん向けスキルの共通の土台。"
+category: "Work and knowledge"
+include_in_prompt: false

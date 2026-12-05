@@ -24,6 +24,7 @@ generated_from: atelier-mcp 0.7.0 + [Unreleased]（シートツール群を含�
 
 1. まず共通スキル「ブリッジを確認する」（common_bridge_check）で、ブリッジの確認と復旧をしてから使うよ。`list_calendars` が通れば起動中だよ。通らないときは Muse 側で繰り返し叩かないよ。
 2. トークンは bridge-token.txt にあるよ。スキルからは読まないよ。
+3. 共通スキル「共通の注意点」（common_cautions）の決めを守るよ。個人情報を入れない、本番データを消さない、削除は確認してから、などだよ。
 
 ## カレンダーとブリッジ
 
