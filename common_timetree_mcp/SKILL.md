@@ -129,9 +129,11 @@ python3 ~/workspace/custom-connectors/custom.timetree/bin/client.py call-tool --
 | 税込請求額を教えて | TimeTreeシートのF列（税込）を読む | なし |
 | 日時…を○時からにして | `update_and_register_event` | なし |
 | 以下をキャンセルにして | `cancel_and_register_event` | 入金済みなら返金扱いを聞く |
+| 以下をキャンセルから戻して | `update_and_register_event`（[キャンセル]を外し、請求・予約済に戻す） | なし |
 | 以下をTimetree・スプレッドシートから削除する | `delete_and_register_event` | 「キャンセルではなく、削除しても大丈夫ですか？」 |
 | 以下を入金済にして | `update_and_register_event`（paid_amount） | 税込額を読んで「税込○○円ですが、全額入金ですか？一部入金ですか？」 |
 | 以下に画像を付けて | `add_event_comment` → `upsert_timetree_sheet_row`（image_url） | ファイル名があって添付が無いとき「画像を添付しますか？」 |
+| 明日の予定を見せて | `get_events` で読んで一覧を出す（今日・今週・日付指定でもよい） | なし |
 
 ## エラー対応
 
